@@ -1,0 +1,86 @@
+# Default values for todo-app
+
+# Backend configuration
+backend:
+  image:
+    repository: todo-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 8000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  replicaCount: 1
+  env:
+    - name: DATABASE_URL
+      value: "postgresql://user:password@todo-postgres:5432/todoapp"
+    - name: SECRET_KEY
+      valueFrom:
+        secretKeyRef:
+          name: todo-secrets
+          key: secret-key
+    - name: OPENAI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: todo-secrets
+          key: openai-api-key
+    - name: GROQ_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: todo-secrets
+          key: groq-api-key
+
+# Frontend configuration
+frontend:
+  image:
+    repository: todo-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+  service:
+    type: LoadBalancer
+    port: 3000
+  resources:
+    limits:
+      cpu: 300m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  replicaCount: 1
+
+# PostgreSQL configuration
+postgresql:
+  enabled: true
+  auth:
+    postgresPassword: "password"
+    database: "todoapp"
+  architecture: standalone
+  primary:
+    persistence:
+      enabled: true
+      size: 1Gi
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+
+# Ingress configuration
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: todo-app.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []

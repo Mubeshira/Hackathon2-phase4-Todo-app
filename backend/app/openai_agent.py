@@ -157,44 +157,63 @@
 # def get_or_create_assistant(): return "groq_assistant"
 # def create_thread_with_history(history): return "groq_thread"
 
+
+
+
 import os
 from groq import Groq
 from typing import List
 
+# API Key check karein
+API_KEY = os.getenv("GROQ_API_KEY")
+
 # Client initialization
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+client = None
+if API_KEY:
+    client = Groq(api_key=API_KEY)
 
 def process_chat_request(user_message: str, history: List[dict]):
+    if not client:
+        print("GROQ ERROR: API Key is missing.")
+        return "System Error: GROQ_API_KEY not found."
+
     try:
-        # AI ko bilkul clear instructions dena
+        # --- IMPROVED SYSTEM MESSAGE ---
+        # Ab AI ko pata hoga ke usne ID use karni hai jo context mein di gayi hai
         system_message = {
             "role": "system", 
-            "content": """You are a Task Manager AI. You MUST use these exact commands:
+            "content": """You are a Task Manager AI. Use the provided USER_TASKS_CONTEXT to find task IDs.
             
-            1. To ADD a task: Reply ONLY with 'ACTION_ADD_TASK: [Task Name]'
-            2. To DELETE a task: Reply ONLY with 'ACTION_DELETE_TASK: [Task Name]'
-            3. To COMPLETE a task: 'ACTION_UPDATE_TASK: [Task Name] | completed'
-            4. To UNCOMPLETE a task: 'ACTION_UPDATE_TASK: [Task Name] | pending'
-            5. To RENAME/EDIT a task: 'ACTION_RENAME_TASK: [Old Name] | [New Name]'
+            COMMAND PROTOCOL (STRICT):
+            1. To ADD: 'ACTION_ADD_TASK: Task Title'
+            2. To DELETE: 'ACTION_DELETE_TASK: UUID_FROM_CONTEXT'
+            3. To COMPLETE: 'ACTION_UPDATE_TASK: UUID_FROM_CONTEXT | status: done'
+            4. To UNCOMPLETE: 'ACTION_UPDATE_TASK: UUID_FROM_CONTEXT | status: pending'
+            5. To RENAME: 'ACTION_RENAME_TASK: UUID_FROM_CONTEXT | title: New Title'
             
-            Context is provided in the user message. If a user asks to delete something that is in the context, use the DELETE command. 
-            Do not apologize, do not say you can't do it. Just give the command."""
+            If the user's request doesn't match a task, ask for clarification. 
+            If no action is needed, just chat normally."""
         }
         
-        messages = [system_message] + history + [{"role": "user", "content": user_message}]
+        formatted_history = []
+        for h in history:
+            if isinstance(h, dict) and "role" in h and "content" in h:
+                formatted_history.append(h)
+
+        messages = [system_message] + formatted_history + [{"role": "user", "content": user_message}]
 
         completion = client.chat.completions.create(
             model="llama-3.3-70b-versatile",
             messages=messages,
-            temperature=0.1, # Temperature mazeed kam kar di taake AI bhatke nahi
+            temperature=0.1, # Temperature low rakhi hai taake actions accurate hon
             max_tokens=150,
         )
         
         return completion.choices[0].message.content
 
     except Exception as e:
-        print(f"GROQ ERROR: {e}")
-        return "I'm having trouble with my brain right now."
+        print(f"GROQ DETAILED ERROR: {type(e).__name__} - {str(e)}")
+        return f"AI Connection Error: {type(e).__name__}."
 
 def get_or_create_assistant(): return "groq_assistant"
 def create_thread_with_history(history): return "groq_thread"

@@ -46,8 +46,7 @@
 #     with Session(engine) as session:
 #         yield session
 
-
-from sqlmodel import create_engine, Session, SQLModel # SQLModel add kiya
+from sqlmodel import create_engine, Session, SQLModel
 import os
 from dotenv import load_dotenv
 
@@ -55,15 +54,20 @@ load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-engine = create_engine(
-    DATABASE_URL, 
-    echo=True, 
-    connect_args={"sslmode": "require", "connect_timeout": 10}
-)
+# SQLite ke liye connect_args ko simple rakhna zaroori hai
+if DATABASE_URL and DATABASE_URL.startswith("sqlite"):
+    # SQLite ko SSL ki zaroorat nahi hoti
+    engine = create_engine(DATABASE_URL, echo=True)
+else:
+    # Agar future mein PostgreSQL use karein toh ye kaam ayega
+    engine = create_engine(
+        DATABASE_URL, 
+        echo=True, 
+        connect_args={"sslmode": "require", "connect_timeout": 10}
+    )
 
-# Ye naya function jo tables banayega
 def create_db_and_tables():
-    from backend.app import models # Models import karna zaroori hai taake SQLModel ko pata ho kya banana hai
+    from app import models 
     SQLModel.metadata.create_all(engine)
 
 def get_session():
