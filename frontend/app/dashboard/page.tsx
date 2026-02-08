@@ -14,7 +14,7 @@
 //   const [searchQuery, setSearchQuery] = useState(''); // 1. Search State
 //   const router = useRouter();
 
-//   const API_BASE_URL = 'http://127.0.0.1:8001';
+//   const API_BASE_URL = 'https:// ://mubeshira-ai-todo-backend.hf.space';
 
 //   const fetchTodos = async () => {
 //     const token = localStorage.getItem('token');
@@ -298,9 +298,258 @@
 
 
 
+// 'use client';
+
+// import { useState, useEffect } from 'react';
+// import { useRouter } from 'next/navigation';
+// import Header from '../../components/Header';
+// import AddTodo from '../../components/AddTodo';
+// import TodoItem from '../../components/TodoItem';
+// import ChatWindow from '../../components/ChatWindow';
+
+// export default function Dashboard() {
+//   const [todos, setTodos] = useState<any[]>([]);
+//   const [loading, setLoading] = useState(true);
+//   const [isAuth, setIsAuth] = useState(false);
+//   const [searchQuery, setSearchQuery] = useState('');
+//   const [isChatOpen, setIsChatOpen] = useState(false);
+//   const router = useRouter();
+
+//   const API_BASE_URL = 'https:// ://mubeshira-ai-todo-backend.hf.space';
+
+//   const fetchTodos = async () => {
+//     const token = localStorage.getItem('token');
+//     if (!token) {
+//       router.push('/login');
+//       return;
+//     }
+
+//     try {
+//       setLoading(true);
+//       const response = await fetch(`${API_BASE_URL}/todos/`, {
+//         headers: { 'Authorization': `Bearer ${token}` }
+//       });
+
+//       if (response.ok) {
+//         const data = await response.json();
+//         setTodos(data);
+//       } else if (response.status === 401) {
+//         localStorage.removeItem('token');
+//         router.push('/login');
+//       }
+//     } catch (error) {
+//       console.error("Fetch error:", error);
+//     } finally {
+//       setLoading(false);
+//     }
+//   };
+
+//   useEffect(() => {
+//     const token = localStorage.getItem('token');
+//     if (!token) {
+//       router.push('/login');
+//     } else {
+//       setIsAuth(true);
+//       fetchTodos();
+//     }
+//   }, []);
+
+//   const handleAddTask = async (title: string) => {
+//     const token = localStorage.getItem('token');
+//     try {
+//       const response = await fetch(`${API_BASE_URL}/todos/`, {
+//         method: 'POST',
+//         headers: {
+//           'Content-Type': 'application/json',
+//           'Authorization': `Bearer ${token}`
+//         },
+//         body: JSON.stringify({ title, priority: 'medium', completed: false, description: '' }),
+//       });
+
+//       if (response.ok) {
+//         const savedTodo = await response.json();
+//         setTodos(prev => [savedTodo, ...prev]);
+//       }
+//     } catch (error) {
+//       console.error("Add error:", error);
+//     }
+//   };
+
+//   const handleDeleteTask = async (id: string) => {
+//     const token = localStorage.getItem('token');
+//     try {
+//       const response = await fetch(`${API_BASE_URL}/todos/${id}`, {
+//         method: 'DELETE',
+//         headers: { 'Authorization': `Bearer ${token}` }
+//       });
+
+//       if (response.ok) {
+//         setTodos(prev => prev.filter(todo => todo.id !== id));
+//       }
+//     } catch (error) {
+//       console.error("Delete error:", error);
+//     }
+//   };
+
+//   const handleUpdateTask = async (id: string, updatedData: any) => {
+//     const token = localStorage.getItem('token');
+//     try {
+//       const response = await fetch(`${API_BASE_URL}/todos/${id}`, {
+//         method: 'PUT',
+//         headers: {
+//           'Content-Type': 'application/json',
+//           'Authorization': `Bearer ${token}`
+//         },
+//         body: JSON.stringify(updatedData),
+//       });
+
+//       if (response.ok) {
+//         const updatedTodo = await response.json();
+//         setTodos(prev => prev.map(t => t.id === id ? updatedTodo : t));
+//       }
+//     } catch (error) {
+//       console.error("Update error:", error);
+//     }
+//   };
+
+//   const filteredTodos = todos.filter(todo =>
+//     todo.title.toLowerCase().includes(searchQuery.toLowerCase())
+//   );
+
+//   const handleOpenChat = () => {
+//     setIsChatOpen(true);
+//   };
+
+//   const handleCloseChat = () => {
+//     setIsChatOpen(false);
+//   };
+
+//   const handleRefreshTodos = () => {
+//     fetchTodos(); // Refresh the todo list after AI operations
+//   };
+
+//   return (
+//     <div className="min-h-screen bg-[#0f172a] text-white selection:bg-purple-500/30">
+//       {/* Background Decor */}
+//       <div className="fixed top-0 left-0 w-full h-full pointer-events-none overflow-hidden -z-10">
+//         <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-600/10 rounded-full blur-[120px]" />
+//         <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-600/10 rounded-full blur-[120px]" />
+//       </div>
+
+//       <Header isAuthenticated={isAuth} />
+
+//       <main className="max-w-4xl mx-auto py-12 px-6">
+//         <div className="bg-slate-900/40 backdrop-blur-xl p-8 rounded-[2.5rem] border border-slate-800 shadow-2xl">
+
+//           {/* Header Section */}
+//           <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
+//             <div>
+//               <h2 className="text-4xl font-black bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
+//                 My Focus List
+//               </h2>
+//               <p className="text-slate-400 font-medium mt-1">Organize your workflow efficiently</p>
+//             </div>
+//             <div className="flex gap-3">
+//               <button
+//                 onClick={fetchTodos}
+//                 className="px-5 py-2 bg-slate-800/50 hover:bg-slate-700/50 border border-slate-700 rounded-xl text-sm font-bold transition-all active:scale-95"
+//               >
+//                 🔄 Refresh
+//               </button>
+//               <button
+//                 onClick={handleOpenChat}
+//                 className="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border border-slate-700 rounded-xl text-sm font-bold transition-all active:scale-95 flex items-center gap-2"
+//               >
+//                 <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+//                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+//                 </svg>
+//                 AI Assistant
+//               </button>
+//             </div>
+//           </div>
+
+//           <div className="space-y-6">
+//             {/* Add Todo Component Container */}
+//             <div className="bg-slate-800/30 p-2 rounded-2xl border border-slate-700/50">
+//               <AddTodo onAddTodo={handleAddTask} />
+//             </div>
+
+//             {/* Search Bar UI */}
+//             <div className="relative group">
+//               <input
+//                 type="text"
+//                 placeholder="Search tasks..."
+//                 className="w-full pl-12 pr-4 py-4 bg-slate-900/50 border border-slate-800 rounded-2xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 outline-none transition-all text-white placeholder:text-slate-500 shadow-inner"
+//                 value={searchQuery}
+//                 onChange={(e) => setSearchQuery(e.target.value)}
+//               />
+//               <svg className="absolute left-4 top-4.5 h-6 w-6 text-slate-500 group-focus-within:text-purple-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+//                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+//               </svg>
+//             </div>
+
+//             {/* Tasks List */}
+//             <div className="mt-10 min-h-[300px]">
+//               {loading ? (
+//                 <div className="flex flex-col items-center justify-center py-20 space-y-4">
+//                   <div className="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+//                   <p className="text-slate-500 animate-pulse font-medium">Fetching your tasks...</p>
+//                 </div>
+//               ) : (
+//                 <div className="space-y-3">
+//                   {filteredTodos.length > 0 ? (
+//                     filteredTodos.map((todo) => (
+//                       <div key={todo.id} className="transition-all duration-300 hover:translate-x-1">
+//                         <TodoItem
+//                           todo={todo}
+//                           onDelete={handleDeleteTask}
+//                           onUpdate={(updatedData: any) => handleUpdateTask(todo.id, updatedData)}
+//                         />
+//                       </div>
+//                     ))
+//                   ) : (
+//                     <div className="text-center py-20 bg-slate-900/20 border-2 border-dashed border-slate-800 rounded-[2rem]">
+//                       <p className="text-slate-500 font-medium text-lg">
+//                         {searchQuery ? "No matching tasks found." : "Your list is empty. Add a task to start!"}
+//                       </p>
+//                     </div>
+//                   )}
+//                 </div>
+//               )}
+//             </div>
+//           </div>
+//         </div>
+
+//         {/* Floating Chat Button */}
+//         {!isChatOpen && (
+//           <button
+//             onClick={handleOpenChat}
+//             className="fixed bottom-8 right-8 w-16 h-16 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full shadow-xl flex items-center justify-center hover:from-purple-500 hover:to-indigo-500 transition-all transform hover:scale-105 z-40"
+//             aria-label="Open AI Assistant"
+//           >
+//             <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+//               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+//             </svg>
+//           </button>
+//         )}
+//       </main>
+
+//       {/* Chat Window */}
+//       {isChatOpen && (
+//         <ChatWindow
+//           isOpen={isChatOpen}
+//           onClose={handleCloseChat}
+//           onRefreshTodos={handleRefreshTodos}
+//         />
+//       )}
+//     </div>
+//   );
+// }
+
+
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Header from '../../components/Header';
 import AddTodo from '../../components/AddTodo';
@@ -313,68 +562,87 @@ export default function Dashboard() {
   const [isAuth, setIsAuth] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [isMounted, setIsMounted] = useState(false); // Hydration mismatch se bachne ke liye
   const router = useRouter();
 
-  const API_BASE_URL = 'http://127.0.0.1:8001';
+  const API_BASE_URL = 'https://mubeshira-ai-todo-backend.hf.space';
 
-  const fetchTodos = async () => {
+  // --- LOGOUT FUNCTION ---
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    setIsAuth(false);
+    router.push('/login');
+  };
+
+  // --- FETCH TODOS ---
+  const fetchTodos = useCallback(async () => {
     const token = localStorage.getItem('token');
-    if (!token) {
-      router.push('/login');
-      return;
-    }
+    if (!token) return;
 
+    setLoading(true);
     try {
-      setLoading(true);
-      const response = await fetch(`${API_BASE_URL}/todos/`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const response = await fetch(`${API_BASE_URL}/todos?t=${new Date().getTime()}`, {
+        method: 'GET',
+        headers: { 
+          'Authorization': `Bearer ${token}`,
+          'Cache-Control': 'no-store, no-cache, must-revalidate',
+          'Pragma': 'no-cache'
+        }
       });
 
       if (response.ok) {
         const data = await response.json();
         setTodos(data);
       } else if (response.status === 401) {
-        localStorage.removeItem('token');
-        router.push('/login');
+        handleLogout(); // Token expire ho jaye to logout kar do
       }
     } catch (error) {
-      console.error("Fetch error:", error);
+      console.error("❌ Fetch Error:", error);
     } finally {
       setLoading(false);
     }
-  };
+  }, [router, API_BASE_URL]);
 
+  // --- AUTH CHECK ON LOAD ---
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (!token) {
       router.push('/login');
     } else {
       setIsAuth(true);
+      setIsMounted(true);
       fetchTodos();
     }
-  }, []);
+  }, [fetchTodos, refreshKey, router]);
 
+  // AI Assistant trigger logic
+  const handleAIActionRefresh = () => {
+    setRefreshKey(prev => prev + 1);
+  };
+
+  // --- ADD TASK ---
   const handleAddTask = async (title: string) => {
     const token = localStorage.getItem('token');
     try {
-      const response = await fetch(`${API_BASE_URL}/todos/`, {
+      const response = await fetch(`${API_BASE_URL}/todos`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ title, priority: 'medium', completed: false, description: '' }),
+        body: JSON.stringify({ title, priority: 'medium', completed: false }),
       });
 
       if (response.ok) {
-        const savedTodo = await response.json();
-        setTodos(prev => [savedTodo, ...prev]);
+        setRefreshKey(prev => prev + 1);
       }
     } catch (error) {
       console.error("Add error:", error);
     }
   };
 
+  // --- DELETE TASK ---
   const handleDeleteTask = async (id: string) => {
     const token = localStorage.getItem('token');
     try {
@@ -384,18 +652,19 @@ export default function Dashboard() {
       });
 
       if (response.ok) {
-        setTodos(prev => prev.filter(todo => todo.id !== id));
+        setRefreshKey(prev => prev + 1);
       }
     } catch (error) {
       console.error("Delete error:", error);
     }
   };
 
+  // --- UPDATE TASK ---
   const handleUpdateTask = async (id: string, updatedData: any) => {
     const token = localStorage.getItem('token');
     try {
       const response = await fetch(`${API_BASE_URL}/todos/${id}`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
@@ -404,8 +673,7 @@ export default function Dashboard() {
       });
 
       if (response.ok) {
-        const updatedTodo = await response.json();
-        setTodos(prev => prev.map(t => t.id === id ? updatedTodo : t));
+        setRefreshKey(prev => prev + 1);
       }
     } catch (error) {
       console.error("Update error:", error);
@@ -413,105 +681,77 @@ export default function Dashboard() {
   };
 
   const filteredTodos = todos.filter(todo =>
-    todo.title.toLowerCase().includes(searchQuery.toLowerCase())
+    todo.title?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const handleOpenChat = () => {
-    setIsChatOpen(true);
-  };
-
-  const handleCloseChat = () => {
-    setIsChatOpen(false);
-  };
-
-  const handleRefreshTodos = () => {
-    fetchTodos(); // Refresh the todo list after AI operations
-  };
+  // Jab tak mounting check na ho jaye, dashboard na dikhayein (to avoid flicker)
+  if (!isMounted && !isAuth) return null;
 
   return (
-    <div className="min-h-screen bg-[#0f172a] text-white selection:bg-purple-500/30">
-      {/* Background Decor */}
-      <div className="fixed top-0 left-0 w-full h-full pointer-events-none overflow-hidden -z-10">
-        <div className="absolute top-[-10%] right-[-10%] w-[50%] h-[50%] bg-blue-600/10 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[50%] h-[50%] bg-purple-600/10 rounded-full blur-[120px]" />
-      </div>
-
-      <Header isAuthenticated={isAuth} />
+    <div className="min-h-screen bg-[#0f172a] text-white">
+      {/* Header mein logout handle pass kar sakti hain */}
+      <Header isAuthenticated={isAuth} onLogout={handleLogout} />
 
       <main className="max-w-4xl mx-auto py-12 px-6">
         <div className="bg-slate-900/40 backdrop-blur-xl p-8 rounded-[2.5rem] border border-slate-800 shadow-2xl">
-
-          {/* Header Section */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
+          <div className="flex justify-between items-center mb-10">
             <div>
-              <h2 className="text-4xl font-black bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">
-                My Focus List
+              <h2 className="text-4xl font-black bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent italic">
+                Focus Dash
               </h2>
-              <p className="text-slate-400 font-medium mt-1">Organize your workflow efficiently</p>
+              <p className="text-slate-500 text-sm mt-1 tracking-widest uppercase">Intelligent Task Management</p>
             </div>
-            <div className="flex gap-3">
-              <button
-                onClick={fetchTodos}
-                className="px-5 py-2 bg-slate-800/50 hover:bg-slate-700/50 border border-slate-700 rounded-xl text-sm font-bold transition-all active:scale-95"
-              >
-                🔄 Refresh
-              </button>
-              <button
-                onClick={handleOpenChat}
-                className="px-5 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 border border-slate-700 rounded-xl text-sm font-bold transition-all active:scale-95 flex items-center gap-2"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-                </svg>
-                AI Assistant
-              </button>
-            </div>
+            <button
+              onClick={() => setIsChatOpen(true)}
+              className="group relative px-6 py-3 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold transition-all transform active:scale-95 shadow-lg shadow-indigo-500/40 flex items-center gap-2 overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-300 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-200"></span>
+              </span>
+              ✨ AI Assistant
+            </button>
           </div>
 
           <div className="space-y-6">
-            {/* Add Todo Component Container */}
-            <div className="bg-slate-800/30 p-2 rounded-2xl border border-slate-700/50">
-              <AddTodo onAddTodo={handleAddTask} />
-            </div>
-
-            {/* Search Bar UI */}
+            <AddTodo onAddTodo={handleAddTask} />
+            
             <div className="relative group">
+              <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-slate-500 group-focus-within:text-indigo-400 transition-colors">
+                  🔍
+              </div>
               <input
                 type="text"
-                placeholder="Search tasks..."
-                className="w-full pl-12 pr-4 py-4 bg-slate-900/50 border border-slate-800 rounded-2xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 outline-none transition-all text-white placeholder:text-slate-500 shadow-inner"
+                placeholder="Search your focus points..."
+                className="w-full p-4 pl-12 bg-slate-950/40 border border-slate-800 rounded-2xl outline-none focus:ring-2 focus:ring-indigo-500/30 transition-all text-white placeholder:text-slate-600"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
-              <svg className="absolute left-4 top-4.5 h-6 w-6 text-slate-500 group-focus-within:text-purple-400 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
             </div>
 
-            {/* Tasks List */}
-            <div className="mt-10 min-h-[300px]">
-              {loading ? (
-                <div className="flex flex-col items-center justify-center py-20 space-y-4">
-                  <div className="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
-                  <p className="text-slate-500 animate-pulse font-medium">Fetching your tasks...</p>
+            <div className="mt-10">
+              {loading && todos.length === 0 ? (
+                <div className="flex flex-col items-center justify-center p-20 space-y-4">
+                  <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-indigo-500"></div>
+                  <p className="text-slate-500 text-sm font-medium animate-pulse">Syncing Cloud Database...</p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="grid gap-4">
                   {filteredTodos.length > 0 ? (
                     filteredTodos.map((todo) => (
-                      <div key={todo.id} className="transition-all duration-300 hover:translate-x-1">
-                        <TodoItem
-                          todo={todo}
-                          onDelete={handleDeleteTask}
-                          onUpdate={(updatedData: any) => handleUpdateTask(todo.id, updatedData)}
-                        />
-                      </div>
+                      <TodoItem
+                        key={todo.id}
+                        todo={todo}
+                        onDelete={handleDeleteTask}
+                        onUpdate={(data: any) => handleUpdateTask(todo.id, data)}
+                      />
                     ))
                   ) : (
-                    <div className="text-center py-20 bg-slate-900/20 border-2 border-dashed border-slate-800 rounded-[2rem]">
-                      <p className="text-slate-500 font-medium text-lg">
-                        {searchQuery ? "No matching tasks found." : "Your list is empty. Add a task to start!"}
-                      </p>
+                    <div className="text-center py-20 text-slate-500 border-2 border-dashed border-slate-800/50 rounded-[2.5rem] bg-slate-900/10">
+                      <p className="text-5xl mb-4 grayscale opacity-50">📂</p>
+                      <p className="text-lg font-bold text-slate-400">Your list is empty</p>
+                      <p className="text-sm mt-2">Add a task or tell the AI: "Remind me to buy milk"</p>
                     </div>
                   )}
                 </div>
@@ -519,27 +759,14 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-
-        {/* Floating Chat Button */}
-        {!isChatOpen && (
-          <button
-            onClick={handleOpenChat}
-            className="fixed bottom-8 right-8 w-16 h-16 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-full shadow-xl flex items-center justify-center hover:from-purple-500 hover:to-indigo-500 transition-all transform hover:scale-105 z-40"
-            aria-label="Open AI Assistant"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
-            </svg>
-          </button>
-        )}
       </main>
 
-      {/* Chat Window */}
       {isChatOpen && (
         <ChatWindow
           isOpen={isChatOpen}
-          onClose={handleCloseChat}
-          onRefreshTodos={handleRefreshTodos}
+          onClose={() => setIsChatOpen(false)}
+          onRefreshTodos={handleAIActionRefresh}
+          todos={todos}
         />
       )}
     </div>
